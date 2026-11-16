@@ -11,12 +11,10 @@
         android:scaleType="fitXY"
         android:src="@drawable/bg1" />
 
-    <ImageView
-        android:id="@+id/imageView_kurisu"
+    <FrameLayout
+        android:id="@+id/kurisu_stage"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scaleType="centerCrop"
-        android:src="@drawable/kurisu_happy1" />
+        android:layout_height="match_parent" />
 
     <ImageView
         android:id="@+id/imageView_logo_small"

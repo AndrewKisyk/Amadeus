@@ -6,16 +6,12 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
-import android.content.res.Resources;
-import android.graphics.drawable.AnimationDrawable;
-import android.graphics.drawable.Drawable;
 import android.media.MediaPlayer;
 import android.media.audiofx.Visualizer;
 import android.net.Uri;
 import android.preference.PreferenceManager;
 
 import android.util.Log;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -122,9 +118,7 @@ class Amadeus {
     }
 
     static void speak(VoiceLine line, final Activity activity) {
-        final AnimationDrawable animation;
         final TextView subtitles = (TextView) activity.findViewById(R.id.textView_subtitles);
-        final ImageView kurisu = (ImageView) activity.findViewById(R.id.imageView_kurisu);
         SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(activity);
 
         try {
@@ -135,8 +129,8 @@ class Amadeus {
                 subtitles.setText(line.getSubtitle());
             }
 
-            Resources res = activity.getResources();
-            animation = (AnimationDrawable) Drawable.createFromXml(res, res.getXml(line.getMood()));
+            KurisuExpression.mood = line.getMood();
+            KurisuExpression.mouthOpen = 0f;
 
             if (m.isPlaying()) {
                 m.stop();
@@ -149,6 +143,7 @@ class Amadeus {
                 @Override
                 public void onPrepared(MediaPlayer mp) {
                     isSpeaking = true;
+                    KurisuExpression.speaking = true;
                     mp.start();
                     v.setEnabled(true);
                 }
@@ -158,15 +153,10 @@ class Amadeus {
                 @Override
                 public void onCompletion(MediaPlayer mp) {
                     isSpeaking = false;
+                    KurisuExpression.speaking = false;
+                    KurisuExpression.mouthOpen = 0f;
                     mp.release();
                     v.setEnabled(false);
-
-                    activity.runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            kurisu.setImageDrawable(animation.getFrame(0));
-                        }
-                    });
                 }
             });
 
@@ -180,20 +170,7 @@ class Amadeus {
                             for (int i = 1; i < bytes.length; i++) {
                                 sum += bytes[i] + 128;
                             }
-                            // The normalized volume
-                            final float normalized = sum / (float) bytes.length;
-
-                            activity.runOnUiThread(new Runnable() {
-                                @Override
-                                public void run() {
-                                    if (normalized > 50) {
-                                        // Todo: Maybe choose sprite based on previous choice and volume instead of random
-                                        kurisu.setImageDrawable(animation.getFrame((int) Math.ceil(Math.random() * 2)));
-                                    } else {
-                                        kurisu.setImageDrawable(animation.getFrame(0));
-                                    }
-                                }
-                            });
+                            KurisuExpression.mouthOpen = sum / (float) bytes.length;
                         }
                         public void onFftDataCapture(Visualizer visualizer, byte[] bytes, int samplingRate) { }
                     }, Visualizer.getMaxCaptureRate() / 2, true, false);

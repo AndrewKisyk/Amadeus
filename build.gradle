@@ -5,7 +5,7 @@ buildscript {
     ext.navigationVersion = '2.5.3'
     ext.ktlintVersion = '0.33.0'
     ext.hiltVersion = "2.44"
-    ext.gradle_version = '8.2.0'
+    ext.gradle_version = '8.5.2'
     ext.versionMajor = 1
     ext.versionMinor = 3
     ext.versionPatch = 1

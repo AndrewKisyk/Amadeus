@@ -1,0 +1,18 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "kurisu.moc3",
+		"Textures": [
+			"kurisu.2048/texture_00.png"
+		],
+		"Physics": "kurisu.physics3.json",
+		"DisplayInfo": "kurisu.cdi3.json"
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": []
+		}
+	]
+}

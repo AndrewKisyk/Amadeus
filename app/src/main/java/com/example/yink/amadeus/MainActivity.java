@@ -10,15 +10,18 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.opengl.GLSurfaceView;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
+import android.view.MotionEvent;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.util.Log;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -26,6 +29,8 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.example.yink.amadeus.R;
+import com.live2d.demo.minimum.GLRendererMinimum;
+import com.live2d.demo.minimum.LAppMinimumDelegate;
 
 import java.util.ArrayList;
 import java.util.Random;
@@ -39,6 +44,7 @@ public class MainActivity extends AppCompatActivity {
     private String recogLang;
     private String[] contextLang;
     private SpeechRecognizer sr;
+    private GLSurfaceView glSurfaceView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,7 +52,21 @@ public class MainActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_main);
 
-        ImageView kurisu = (ImageView) findViewById(R.id.imageView_kurisu);
+        glSurfaceView = new GLSurfaceView(this);
+        glSurfaceView.setEGLContextClientVersion(2);
+        glSurfaceView.setRenderer(new GLRendererMinimum());
+        glSurfaceView.setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
+        glSurfaceView.setPreserveEGLContextOnPause(true);
+
+        FrameLayout stage = (FrameLayout) findViewById(R.id.kurisu_stage);
+        stage.addView(glSurfaceView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+
+        View kurisu = new View(this);
+        stage.addView(kurisu, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
         ImageView subtitlesBackground = (ImageView) findViewById(R.id.imageView_subtitles);
         SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
         recogLang = settings.getString("recognition_lang", "ja-JP");
@@ -75,6 +95,33 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         };
+
+        kurisu.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View view, final MotionEvent event) {
+                final float pointX = event.getX();
+                final float pointY = event.getY();
+                final int action = event.getActionMasked();
+                glSurfaceView.queueEvent(new Runnable() {
+                    @Override
+                    public void run() {
+                        switch (action) {
+                            case MotionEvent.ACTION_DOWN:
+                                LAppMinimumDelegate.getInstance().onTouchBegan(pointX, pointY);
+                                break;
+                            case MotionEvent.ACTION_MOVE:
+                                LAppMinimumDelegate.getInstance().onTouchMoved(pointX, pointY);
+                                break;
+                            case MotionEvent.ACTION_UP:
+                            case MotionEvent.ACTION_CANCEL:
+                                LAppMinimumDelegate.getInstance().onTouchEnd(pointX, pointY);
+                                break;
+                        }
+                    }
+                });
+                return false;
+            }
+        });
 
         kurisu.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -121,8 +168,23 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        LAppMinimumDelegate.getInstance().onStart(this);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (glSurfaceView != null) {
+            glSurfaceView.onResume();
+        }
+    }
+
+    @Override
     protected void onDestroy() {
         super.onDestroy();
+        LAppMinimumDelegate.getInstance().onDestroy();
         if (sr != null)
             sr.destroy();
         if (Amadeus.m != null)
@@ -133,12 +195,16 @@ public class MainActivity extends AppCompatActivity {
     protected void onStop() {
         super.onStop();
         Amadeus.isLoop = false;
+        LAppMinimumDelegate.getInstance().onStop();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         Amadeus.isLoop = false;
+        if (glSurfaceView != null) {
+            glSurfaceView.onPause();
+        }
     }
 
     private void promptSpeechInput() {

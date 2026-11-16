@@ -26,7 +26,7 @@ public class AlarmBootReceiver extends WakefulBroadcastReceiver {
             AlarmManager alarmManager = (AlarmManager) context.getSystemService(
                     Context.ALARM_SERVICE);
             PendingIntent pendingIntent = PendingIntent.getBroadcast(context,
-                    Alarm.ALARM_ID, new Intent(context, AlarmReceiver.class), 0);
+                    Alarm.ALARM_ID, new Intent(context, AlarmReceiver.class), PendingIntent.FLAG_IMMUTABLE);
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, settings.getLong("alarm_time", 0), pendingIntent);

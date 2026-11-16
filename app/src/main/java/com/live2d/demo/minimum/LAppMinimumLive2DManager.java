@@ -9,6 +9,7 @@ package com.live2d.demo.minimum;
 
 import android.util.Log;
 
+import com.example.yink.amadeus.KurisuParallax;
 import com.live2d.sdk.cubism.framework.math.CubismMatrix44;
 import com.live2d.sdk.cubism.framework.model.CubismModel;
 import com.live2d.sdk.cubism.framework.rendering.android.CubismOffscreenManagerAndroid;
@@ -68,6 +69,9 @@ public class LAppMinimumLive2DManager {
             -meshCenterY * modelScale
         );
         projection.scale(coverX, coverX * aspectRatio);
+        // Foreground moves farther than the background. +Y in clip space is up,
+        // while the sensor's Y matches an Android view (positive goes down).
+        projection.translate(KurisuParallax.x * 0.12f, -KurisuParallax.y * 0.03f);
 
         // 必要があればここで乗算する
         if (viewMatrix != null) {

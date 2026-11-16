@@ -7,6 +7,7 @@
 
 package com.live2d.demo.minimum;
 
+import com.example.yink.amadeus.KurisuParallax;
 import com.live2d.demo.LAppDefine;
 import com.live2d.demo.TouchManager;
 import com.live2d.sdk.cubism.framework.math.CubismMatrix44;
@@ -122,7 +123,13 @@ public class LAppMinimumView implements AutoCloseable {
                 0.0f, 0.0f,
                 1.0f, 0.0f
             };
+            // Drawn larger than the screen so the tilt can slide it
+            // without opening a gap at the edge. It lags behind the model.
+            float bgScale = 1.12f;
+            float bgX = maxWidth * 0.5f - KurisuParallax.x * maxWidth * 0.035f;
+            float bgY = maxHeight * 0.5f - KurisuParallax.y * maxHeight * 0.008f;
             backgroundSprite.setWindowSize(maxWidth, maxHeight);
+            backgroundSprite.resize(bgX, bgY, maxWidth * bgScale, maxHeight * bgScale);
             backgroundSprite.renderImmediate(backgroundTextureId, backgroundUv);
         }
 

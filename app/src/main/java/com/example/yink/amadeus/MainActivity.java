@@ -45,6 +45,7 @@ public class MainActivity extends AppCompatActivity {
     private String[] contextLang;
     private SpeechRecognizer sr;
     private GLSurfaceView glSurfaceView;
+    private final KurisuParallax parallax = new KurisuParallax();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -179,6 +180,7 @@ public class MainActivity extends AppCompatActivity {
         if (glSurfaceView != null) {
             glSurfaceView.onResume();
         }
+        parallax.start(this);
     }
 
     @Override
@@ -205,6 +207,7 @@ public class MainActivity extends AppCompatActivity {
         if (glSurfaceView != null) {
             glSurfaceView.onPause();
         }
+        parallax.stop();
     }
 
     private void promptSpeechInput() {

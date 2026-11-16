@@ -30,7 +30,7 @@ public class AlarmService extends IntentService {
                 .getSystemService(Context.NOTIFICATION_SERVICE);
 
         PendingIntent contentIntent = PendingIntent.getActivity(this, 0,
-                new Intent(this, LaunchActivity.class), 0);
+                new Intent(this, LaunchActivity.class), PendingIntent.FLAG_IMMUTABLE);
 
         NotificationCompat.Builder alarmNotificationBuilder = new NotificationCompat.Builder(
                 this).setContentTitle(getString(R.string.app_name)).setSmallIcon(R.drawable.incoming_call)

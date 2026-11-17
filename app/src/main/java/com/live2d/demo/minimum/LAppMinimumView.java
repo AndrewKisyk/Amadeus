@@ -7,6 +7,9 @@
 
 package com.live2d.demo.minimum;
 
+import android.opengl.GLES20;
+
+import com.example.yink.amadeus.KurisuField;
 import com.example.yink.amadeus.KurisuParallax;
 import com.live2d.demo.LAppDefine;
 import com.live2d.demo.TouchManager;
@@ -37,6 +40,10 @@ public class LAppMinimumView implements AutoCloseable {
 
         renderingSprite = null;
 
+        if (field != null) {
+            field.close();
+            field = null;
+        }
         if (spriteShader != null) {
             spriteShader.close();
             spriteShader = null;
@@ -108,6 +115,9 @@ public class LAppMinimumView implements AutoCloseable {
         } else {
             backgroundSprite.resize(x, y, windowWidth, windowHeight);
         }
+        if (field == null) {
+            field = new KurisuField();
+        }
     }
 
     // 描画する
@@ -115,6 +125,10 @@ public class LAppMinimumView implements AutoCloseable {
         // 画面サイズを取得する。
         int maxWidth = LAppMinimumDelegate.getInstance().getWindowWidth();
         int maxHeight = LAppMinimumDelegate.getInstance().getWindowHeight();
+
+        if (spriteShader != null) {
+            GLES20.glUseProgram(spriteShader.getShaderId());
+        }
 
         if (backgroundSprite != null) {
             final float[] backgroundUv = {
@@ -131,6 +145,13 @@ public class LAppMinimumView implements AutoCloseable {
             backgroundSprite.setWindowSize(maxWidth, maxHeight);
             backgroundSprite.resize(bgX, bgY, maxWidth * bgScale, maxHeight * bgScale);
             backgroundSprite.renderImmediate(backgroundTextureId, backgroundUv);
+        }
+
+        if (field != null) {
+            field.render(maxWidth, maxHeight);
+            if (spriteShader != null) {
+                GLES20.glUseProgram(spriteShader.getShaderId());
+            }
         }
 
         // モデルの描画
@@ -367,6 +388,7 @@ public class LAppMinimumView implements AutoCloseable {
     private RenderingTarget renderingTarget = RenderingTarget.NONE;
     private LAppMinimumSprite backgroundSprite;
     private int backgroundTextureId;
+    private KurisuField field;
 
     /**
      * レンダリングターゲットのクリアカラー

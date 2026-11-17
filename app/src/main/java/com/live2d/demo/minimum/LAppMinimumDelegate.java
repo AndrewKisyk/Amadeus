@@ -103,6 +103,10 @@ public class LAppMinimumDelegate {
     }
 
     public void run() {
+        if (activity == null || activity.isFinishing()) {
+            return;
+        }
+
         // 時間更新
         LAppMinimumPal.updateTime();
 
@@ -113,11 +117,6 @@ public class LAppMinimumDelegate {
 
         if (view != null) {
             view.render();
-        }
-
-        // アプリケーションを非アクティブにする
-        if (!isActive) {
-            activity.finishAndRemoveTask();
         }
     }
 

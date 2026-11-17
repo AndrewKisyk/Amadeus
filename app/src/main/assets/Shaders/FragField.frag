@@ -148,7 +148,7 @@ void grid(vec2 frag, out vec3 rgb, out float cover) {
                 float t = mix(0.15, 0.85, hash(seedP + 9.0));
                 float origin = (segId + t) * scale;
                 float alongDist = alongPx - origin;
-                float s = step(0.8, seed) * pow(max(sin(uPhase + seed * 6.28318), 0.0), 2.0);
+                float s = step(0.55, seed) * pow(max(sin(uPhase * 2.0 + seed * 6.28318), 0.0), 2.0);
                 float rails = pair(acrossDist);
                 float arm = exp(-alongDist * alongDist / 2116.0) * rails;
                 float core = exp(-alongDist * alongDist / 12.0) * rails;

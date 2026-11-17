@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string-array name="conversationModeArray">
+        <item>@string/pref_conversation_standard</item>
+        <item>@string/pref_conversation_gpt_live</item>
+    </string-array>
+
+    <string-array name="conversationModeValues">
+        <item>standard</item>
+        <item>gpt_live</item>
+    </string-array>
+
     <string-array name="languagesArray">
         <item>English</item>
         <item>Русский</item>

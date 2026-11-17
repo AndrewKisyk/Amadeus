@@ -7,6 +7,8 @@
 
 package com.live2d.demo.minimum;
 
+import android.app.Activity;
+
 import com.example.yink.amadeus.KurisuExpression;
 import com.example.yink.amadeus.R;
 import com.live2d.demo.LAppDefine;
@@ -188,7 +190,11 @@ public class LAppMinimumModel extends CubismUserModel {
 
     public void draw(CubismMatrix44 matrix) {
         if (model == null) {
-            LAppMinimumDelegate.getInstance().getActivity().finish();
+            Activity host = LAppMinimumDelegate.getInstance().getActivity();
+            if (host != null && !host.isFinishing()) {
+                host.finish();
+            }
+            return;
         }
 
         // キャッシュ変数の定義を避けるために、multiplyByMatrix()ではなく、multiply()を使用する。

@@ -101,8 +101,7 @@ public class LaunchActivity extends AppCompatActivity {
                             @Override
                             public void onCompletion(MediaPlayer mp) {
                                 mp.release();
-                                Intent intent = new Intent(LaunchActivity.this, MainActivity.class);
-                                startActivity(intent);
+                                startActivity(callIntent());
                             }
                         });
                     } else {
@@ -110,8 +109,7 @@ public class LaunchActivity extends AppCompatActivity {
                         win.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
                         win.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
 
-                        Intent intent = new Intent(LaunchActivity.this, MainActivity.class);
-                        startActivity(intent);
+                        startActivity(callIntent());
                     }
                 }
             }
@@ -179,15 +177,19 @@ public class LaunchActivity extends AppCompatActivity {
         cancel.setImageResource(R.drawable.cancel_unselect);
     }
 
+    private Intent callIntent() {
+        Class<?> screen = ConversationMode.isGptLive(this) ? GptLiveActivity.class : MainActivity.class;
+        return new Intent(this, screen);
+    }
+
     private void showNotification() {
         NotificationCompat.Builder builder = new NotificationCompat.Builder(LaunchActivity.this)
                 .setSmallIcon(R.drawable.xp2)
                 .setContentTitle(getString(R.string.app_name))
                 .setContentText(getString(R.string.notification_text));
-        Intent resultIntent = new Intent(LaunchActivity.this, MainActivity.class);
+        Intent resultIntent = callIntent();
         TaskStackBuilder stackBuilder = TaskStackBuilder.create(LaunchActivity.this);
-        stackBuilder.addParentStack(MainActivity.class);
-        stackBuilder.addNextIntent(resultIntent);
+        stackBuilder.addNextIntentWithParentStack(resultIntent);
         PendingIntent resultPendingIntent = stackBuilder.getPendingIntent(0,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         builder.setContentIntent(resultPendingIntent);

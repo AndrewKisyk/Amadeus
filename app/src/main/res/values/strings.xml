@@ -12,6 +12,16 @@
 
     <!-- Settings -->
     <string name="pref_app_settings">Application settings</string>
+    <string name="pref_conversation_mode">Conversation</string>
+    <string name="pref_conversation_mode_desc">Standard lines or GPT Live</string>
+    <string name="pref_conversation_standard">Standard</string>
+    <string name="pref_conversation_gpt_live">GPT Live</string>
+    <string name="pref_openai_key">OpenAI key</string>
+    <string name="pref_openai_key_desc">Your GPT Live key. Kurisu\'s character and voice come from the server.</string>
+    <string name="pref_openai_key_set">Key saved on this phone</string>
+    <string name="gpt_live_need_key">Add your OpenAI key in settings.</string>
+    <string name="gpt_live_connecting">Connecting…</string>
+    <string name="gpt_live_failed">Could not start GPT Live.</string>
     <string name="pref_recog_lang">Recognition language</string>
     <string name="pref_recog_lang_desc">Select voice recognition language</string>
     <string name="pref_lang">Language</string>

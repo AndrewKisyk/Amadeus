@@ -41,3 +41,9 @@ local.properties
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Firebase
+/functions/node_modules/
+firebase-debug.log
+firebase-debug.*.log
+ui-debug.log

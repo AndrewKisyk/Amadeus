@@ -12,6 +12,16 @@
 
     <!-- Налаштування -->
     <string name="pref_app_settings">Налаштування додатку</string>
+    <string name="pref_conversation_mode">Розмова</string>
+    <string name="pref_conversation_mode_desc">Стандартні репліки або GPT Live</string>
+    <string name="pref_conversation_standard">Стандартна</string>
+    <string name="pref_conversation_gpt_live">GPT Live</string>
+    <string name="pref_openai_key">Ключ OpenAI</string>
+    <string name="pref_openai_key_desc">Твій ключ GPT Live. Характер і голос Курісу задає сервер.</string>
+    <string name="pref_openai_key_set">Ключ збережено на цьому телефоні</string>
+    <string name="gpt_live_need_key">Додай ключ OpenAI в налаштуваннях.</string>
+    <string name="gpt_live_connecting">Підключення…</string>
+    <string name="gpt_live_failed">Не вдалося запустити GPT Live.</string>
     <string name="pref_recog_lang">Мова распізнавання</string>
     <string name="pref_recog_lang_desc">Виберіть мову розпізнавання голосу</string>
     <string name="pref_lang">Мова</string>

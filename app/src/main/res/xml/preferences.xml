@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
     <PreferenceCategory android:title="@string/pref_app_settings">
+        <ListPreference
+            android:defaultValue="standard"
+            android:entries="@array/conversationModeArray"
+            android:entryValues="@array/conversationModeValues"
+            android:key="conversation_mode"
+            android:summary="@string/pref_conversation_mode_desc"
+            android:title="@string/pref_conversation_mode" />
+        <EditTextPreference
+            android:defaultValue=""
+            android:inputType="textPassword"
+            android:key="openai_api_key"
+            android:summary="@string/pref_openai_key_desc"
+            android:title="@string/pref_openai_key" />
         <SwitchPreference
             android:defaultValue="false"
             android:key="show_subtitles"

@@ -1,0 +1,13 @@
+{
+  "name": "amadeus-live",
+  "description": "Opens a GPT Live session for the Amadeus app",
+  "engines": {
+    "node": "22"
+  },
+  "main": "index.js",
+  "private": true,
+  "dependencies": {
+    "firebase-admin": "^13.10.0",
+    "firebase-functions": "^6.6.0"
+  }
+}

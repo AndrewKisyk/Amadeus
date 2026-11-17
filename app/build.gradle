@@ -48,5 +48,6 @@ dependencies {
     implementation "androidx.recyclerview:recyclerview:$recyclerViewVersion"
     implementation "androidx.annotation:annotation:$androidXAnnotations"
     implementation project(':Framework:framework')
+    implementation "io.github.webrtc-sdk:android:125.6422.07"
     implementation(fileTree(dir: '../Core/android', include: ['Live2DCubismCore.aar']))
 }

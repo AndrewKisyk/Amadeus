@@ -9,6 +9,7 @@ package com.live2d.demo.minimum;
 
 import android.app.Activity;
 
+import com.example.yink.amadeus.KurisuCutscene;
 import com.example.yink.amadeus.KurisuExpression;
 import com.example.yink.amadeus.R;
 import com.live2d.demo.LAppDefine;
@@ -126,6 +127,9 @@ public class LAppMinimumModel extends CubismUserModel {
             look.updateParameters(model, dragManager.getX(), dragManager.getY());
         }
         updateScheduler.onLateUpdate(model, deltaTimeSeconds);
+        if (KurisuCutscene.active) {
+            applyCutscene(false);
+        }
 
         model.update();
 
@@ -237,6 +241,10 @@ public class LAppMinimumModel extends CubismUserModel {
     }
 
     private void applyFace(float timeSeconds) {
+        if (KurisuCutscene.active) {
+            applyCutscene(true);
+            return;
+        }
         int mood = KurisuExpression.mood;
         float eyeL = 1f;
         float eyeR = 1f;
@@ -321,10 +329,7 @@ public class LAppMinimumModel extends CubismUserModel {
         }
 
         float breath = (float) (Math.sin(timeSeconds * 1.4) * 0.5 + 0.5);
-        float mouthOpen = 0f;
-        if (KurisuExpression.speaking) {
-            mouthOpen = Math.max(0f, Math.min(1f, (KurisuExpression.mouthOpen - 20f) / 80f));
-        }
+        float mouthOpen = speechMouth();
 
         setFace("PARAM_EYE_L_OPEN", eyeL);
         setFace("PARAM_EYE_R_OPEN", eyeR);
@@ -342,6 +347,61 @@ public class LAppMinimumModel extends CubismUserModel {
         setFace("PARAM_ANGLE_X", angleX);
         setFace("PARAM_ANGLE_Z", angleZ);
         setFace("PARAM_BREATH", breath);
+    }
+
+    private void applyCutscene(boolean forPhysics) {
+        float t = KurisuCutscene.time;
+        boolean talking = (t >= 2.3f && t < 2.6f) || (t >= 3.4f && t < 4.9f) || (t >= 5.4f  && t < 6.5f);
+        float voice = talking ? speechMouth() : 0f;
+        KurisuCutscene.sample(voice);
+        float bodyX = KurisuCutscene.bodyX;
+        float bodyZ = KurisuCutscene.bodyZ;
+        float angleX = KurisuCutscene.angleX;
+        float angleZ = KurisuCutscene.angleZ;
+        if (forPhysics) {
+            bodyX += (float) (Math.sin(t * 46.0) * 8.0 + Math.sin(t * 29.0) * 5.0);
+            bodyZ += (float) (Math.sin(t * 37.0 + 1.1) * 7.0 + Math.sin(t * 24.0 + 0.6) * 4.0);
+        }
+        setFace("PARAM_EYE_L_OPEN", KurisuCutscene.eyeOpen);
+        setFace("PARAM_EYE_R_OPEN", KurisuCutscene.eyeOpen);
+        setFace("PARAM_EYE_L_SMILE", KurisuCutscene.eyeSmile);
+        setFace("PARAM_EYE_R_SMILE", KurisuCutscene.eyeSmile);
+        setFace("PARAM_EYE_BALL_X", 0f);
+        setFace("PARAM_EYE_BALL_Y", 0f);
+        setFace("PARAM_BROW_L_Y", KurisuCutscene.browLY);
+        setFace("PARAM_BROW_R_Y", KurisuCutscene.browRY);
+        setFace("PARAM_BROW_L_X", KurisuCutscene.browLX);
+        setFace("PARAM_BROW_R_X", KurisuCutscene.browRX);
+        setFace("PARAM_BROW_L_ANGLE", KurisuCutscene.browLAngle);
+        setFace("PARAM_BROW_R_ANGLE", KurisuCutscene.browRAngle);
+        setFace("PARAM_BROW_L_FORM", KurisuCutscene.browLForm);
+        setFace("PARAM_BROW_R_FORM", KurisuCutscene.browRForm);
+        float mouthForm = KurisuCutscene.mouthForm;
+        float mouthOpen = 0f;
+        if (t >= 2.3f) {
+            mouthForm = 1f;
+            if (talking) {
+                float flap = (float) (Math.sin(t * 36.0) + 0.65 * Math.sin(t * 61.0 + 0.7));
+                mouthOpen = flap > 0f ? 1f : 0f;
+            }
+        }
+        setFace("PARAM_MOUTH_FORM", mouthForm);
+        setFace("PARAM_MOUTH_OPEN_Y", mouthOpen);
+        setFace("PARAM_CHEEK", KurisuCutscene.cheek);
+        setFace("PARAM_ANGLE_X", angleX);
+        setFace("PARAM_ANGLE_Y", KurisuCutscene.angleY);
+        setFace("PARAM_ANGLE_Z", angleZ);
+        setFace("PARAM_BODY_ANGLE_X", bodyX);
+        setFace("PARAM_BODY_ANGLE_Y", KurisuCutscene.bodyY);
+        setFace("PARAM_BODY_ANGLE_Z", bodyZ);
+        setFace("PARAM_BREATH", KurisuCutscene.breath);
+    }
+
+    private float speechMouth() {
+        if (!KurisuExpression.speaking) {
+            return 0f;
+        }
+        return Math.max(0f, Math.min(1f, (KurisuExpression.mouthOpen - 20f) / 80f));
     }
 
     private void setFace(String parameterId, float value) {

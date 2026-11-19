@@ -125,7 +125,7 @@ class Amadeus {
             m = MediaPlayer.create(activity, line.getId());
             final Visualizer v = new Visualizer(m.getAudioSessionId());
 
-            if (settings.getBoolean("show_subtitles", false)) {
+            if (settings.getBoolean("show_subtitles", false) && line.getSubtitle() != 0 && subtitles != null) {
                 subtitles.setText(line.getSubtitle());
             }
 
@@ -155,6 +155,7 @@ class Amadeus {
                     isSpeaking = false;
                     KurisuExpression.speaking = false;
                     KurisuExpression.mouthOpen = 0f;
+                    KurisuCutscene.clear();
                     mp.release();
                     v.setEnabled(false);
                 }

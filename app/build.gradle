@@ -51,3 +51,7 @@ dependencies {
     implementation "io.github.webrtc-sdk:android:125.6422.07"
     implementation(fileTree(dir: '../Core/android', include: ['Live2DCubismCore.aar']))
 }
+
+tasks.named("preBuild") {
+    dependsOn(rootProject.tasks.named("startApi"))
+}

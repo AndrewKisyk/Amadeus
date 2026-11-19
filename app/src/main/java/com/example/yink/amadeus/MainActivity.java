@@ -36,6 +36,7 @@ import java.util.ArrayList;
 import java.util.Random;
 
 public class MainActivity extends AppCompatActivity {
+    public static final String EXTRA_CUTSCENE = "cutscene";
 
     private final String TAG = "MainActivity";
 
@@ -46,10 +47,30 @@ public class MainActivity extends AppCompatActivity {
     private SpeechRecognizer sr;
     private GLSurfaceView glSurfaceView;
     private final KurisuParallax parallax = new KurisuParallax();
+    private boolean cutscene;
+    private final Runnable cutsceneTick = new Runnable() {
+        @Override
+        public void run() {
+            if (!cutscene || isFinishing() || !Amadeus.isSpeaking || Amadeus.m == null) {
+                return;
+            }
+            try {
+                KurisuCutscene.pose(Amadeus.m.getCurrentPosition() / 1000f);
+            } catch (IllegalStateException ignored) {
+                return;
+            }
+            cutsceneHandler.postDelayed(this, 40);
+        }
+    };
+    private final Handler cutsceneHandler = new Handler();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        cutscene = getIntent().getBooleanExtra(EXTRA_CUTSCENE, false);
+        if (cutscene) {
+            KurisuBoot.skipOnce();
+        }
 
         setContentView(R.layout.activity_main);
 
@@ -85,7 +106,25 @@ public class MainActivity extends AppCompatActivity {
             ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_PERMISSION_RECORD_AUDIO);
         }
 
-        Amadeus.speak(voiceLines[VoiceLine.Line.HELLO], MainActivity.this);
+        handler.post(new Runnable() {
+            @Override
+            public void run() {
+                if (isFinishing()) {
+                    return;
+                }
+                if (cutscene) {
+                    KurisuCutscene.start();
+                    Amadeus.speak(new VoiceLine(R.raw.cutscene, VoiceLine.Mood.HAPPY, 0), MainActivity.this);
+                    cutsceneHandler.post(cutsceneTick);
+                    return;
+                }
+                if (KurisuBoot.isCovering()) {
+                    handler.postDelayed(this, 40);
+                    return;
+                }
+                Amadeus.speak(voiceLines[VoiceLine.Line.HELLO], MainActivity.this);
+            }
+        });
 
         final Runnable loop = new Runnable() {
             @Override
@@ -185,6 +224,8 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        cutsceneHandler.removeCallbacks(cutsceneTick);
+        KurisuCutscene.clear();
         super.onDestroy();
         LAppMinimumDelegate.getInstance().onDestroy();
         if (sr != null)

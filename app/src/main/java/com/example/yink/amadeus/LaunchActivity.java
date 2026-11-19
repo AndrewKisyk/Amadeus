@@ -25,7 +25,7 @@ import com.example.yink.amadeus.R;
 
 public class LaunchActivity extends AppCompatActivity {
 
-    private ImageView connect, cancel, logo;
+    private ImageView connect, cancel, delete, logo;
     private TextView status;
     private Boolean isPressed = false;
     private MediaPlayer m;
@@ -61,6 +61,7 @@ public class LaunchActivity extends AppCompatActivity {
         setContentView(R.layout.activity_launch);
         connect = (ImageView) findViewById(R.id.imageView_connect);
         cancel = (ImageView) findViewById(R.id.imageView_cancel);
+        delete = (ImageView) findViewById(R.id.imageView_delete);
         status = (TextView) findViewById(R.id.textView_call);
         logo = (ImageView) findViewById(R.id.imageView_logo);
         SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
@@ -112,6 +113,16 @@ public class LaunchActivity extends AppCompatActivity {
                         startActivity(callIntent());
                     }
                 }
+            }
+        });
+
+        delete.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                delete.setImageResource(R.drawable.delete_select);
+                Intent call = new Intent(LaunchActivity.this, MainActivity.class);
+                call.putExtra(MainActivity.EXTRA_CUTSCENE, true);
+                startActivity(call);
             }
         });
 
@@ -175,6 +186,7 @@ public class LaunchActivity extends AppCompatActivity {
         isPressed = false;
         connect.setImageResource(R.drawable.connect_unselect);
         cancel.setImageResource(R.drawable.cancel_unselect);
+        delete.setImageResource(R.drawable.delete_unselect);
     }
 
     private Intent callIntent() {

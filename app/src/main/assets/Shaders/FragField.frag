@@ -89,8 +89,8 @@ float digitRow(vec2 frag) {
     float slot = rowW + gap;
     float lane = floor(p.x / slot);
     float laneOk = step(0.0, lane) * step(lane, columns - 0.5);
-    float speed = mix(0.42, 0.78, mod(lane, 2.0));
-    float rise = uTime * max(uResolution.y / cellH, 1.0) * speed + lane * 5.0;
+    float tick = mix(0.12, 0.18, mod(lane, 2.0));
+    float rise = floor((uTime + lane * 0.07) / tick);
     float rowId = floor(p.y - rise);
     float localY = fract(p.y - rise);
     float show = step(0.55, hash(vec2(rowId, lane + 3.1))) * laneOk;

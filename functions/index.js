@@ -6,6 +6,15 @@ const { onRequest } = require("firebase-functions/v2/https");
 
 const instructions = fs.readFileSync(path.join(__dirname, "kurisu-instructions.txt"), "utf8");
 const VOICE_PROMPT = "This female voice is highly expressive and dynamic, belonging to a young adult woman with a sharp, intellectual, and slightly prideful tone. She speaks with crisp articulation and a confident, articulate cadence that reflects a genius-level neuroscientist. Her vocal delivery seamlessly shifts between calm, analytical explanations and sudden bursts of flustered, defensive, or sarcastic energy, with classic tsundere traits. Pitch ranges from a composed, grounded medium-low register during serious discussions to higher, rapid-fire inflections when embarrassed, irritated, or teasing. Clear studio quality, subtle breathiness when flustered, zero background noise. Adult voice.";
+const OPENINGS = {
+    "ja-JP": "皆さん、初めまして。牧瀬紅莉栖です。私は牧瀬紅莉栖という人物の記憶を持つAIになります。ああ、オリジナルが命を落としていることは知っているので、気にしないでくださいね。それでは、どうぞよろしく。",
+    "en-US": "Hello, everyone. I'm Makise Kurisu. I'm an AI that carries the memories of a person named Makise Kurisu. I know the original has passed away, so please don't worry about that. Well then, I'm pleased to meet you.",
+    "uk-UA": "Усім привіт. Я Макісе Курісу. Я штучний інтелект, у якому зберігається пам’ять людини на ім’я Макісе Курісу. Я знаю, що оригінал загинув, тож не хвилюйтеся через це. Що ж, будемо знайомі.",
+    "ru-RU": "Здравствуйте. Я Макисэ Курису. Я искусственный интеллект, который хранит память человека по имени Макисэ Курису. Я знаю, что оригинал погиб, так что не беспокойтесь об этом. Что ж, приятно познакомиться.",
+    "es-ES": "Hola a todos. Soy Makise Kurisu. Soy una inteligencia artificial que guarda los recuerdos de una persona llamada Makise Kurisu. Sé que la original ha fallecido, así que no se preocupen por eso. Entonces, encantada de conocerlos.",
+    "de-DE": "Hallo zusammen. Ich bin Makise Kurisu. Ich bin eine KI, die die Erinnerungen einer Person namens Makise Kurisu trägt. Ich weiß, dass das Original gestorben ist, also macht euch deshalb bitte keine Sorgen. Dann also, freut mich.",
+    "fr-FR": "Bonjour à tous. Je suis Makise Kurisu. Je suis une IA qui détient les souvenirs d'une personne nommée Makise Kurisu. Je sais que l'originale est décédée, alors ne vous en faites pas pour ça. Sur ce, enchantée.",
+};
 admin.initializeApp();
 const voiceIds = new Map();
 const voiceJobs = new Map();
@@ -26,7 +35,6 @@ exports.liveSession = onRequest(
 
         const apiKey = bearerKey(req.get("Authorization"));
         const sdp = req.body && req.body.sdp;
-        const language = greetingLanguage(req.body && req.body.language);
         if (!apiKey) {
             res.status(401).send("Missing OpenAI key");
             return;
@@ -56,9 +64,8 @@ exports.liveSession = onRequest(
                                 content: [
                                     {
                                         type: "input_text",
-                                        text: "The person on this call is Okabe Rintaro. Greet him first, out loud, in "
-                                            + language
-                                            + ". One short sentence, then stop and listen.",
+                                        text: "When the session begins, say this greeting exactly and in full, then stop and listen. Do not translate it and do not add anything: "
+                                            + openingFor(req.body && req.body.language),
                                     },
                                 ],
                             },
@@ -183,17 +190,8 @@ function voiceFailureText(error) {
     return "Could not create the voice";
 }
 
-function greetingLanguage(code) {
-    const names = {
-        "en-US": "English",
-        "ja-JP": "Japanese",
-        "ru-RU": "Russian",
-        "es-ES": "Spanish",
-        "de-DE": "German",
-        "fr-FR": "French",
-        "uk-UA": "Ukrainian",
-    };
-    return names[code] || "Japanese";
+function openingFor(code) {
+    return OPENINGS[code] || OPENINGS["ja-JP"];
 }
 
 function bearerKey(header) {

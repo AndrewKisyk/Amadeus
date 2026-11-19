@@ -9,8 +9,10 @@ package com.live2d.demo.minimum;
 
 import android.opengl.GLES20;
 
+import com.example.yink.amadeus.KurisuBoot;
 import com.example.yink.amadeus.KurisuField;
 import com.example.yink.amadeus.KurisuParallax;
+import com.example.yink.amadeus.KurisuScreen;
 import com.live2d.demo.LAppDefine;
 import com.live2d.demo.TouchManager;
 import com.live2d.sdk.cubism.framework.math.CubismMatrix44;
@@ -43,6 +45,14 @@ public class LAppMinimumView implements AutoCloseable {
         if (field != null) {
             field.close();
             field = null;
+        }
+        if (screen != null) {
+            screen.close();
+            screen = null;
+        }
+        if (boot != null) {
+            boot.close();
+            boot = null;
         }
         if (spriteShader != null) {
             spriteShader.close();
@@ -118,6 +128,12 @@ public class LAppMinimumView implements AutoCloseable {
         if (field == null) {
             field = new KurisuField();
         }
+        if (screen == null) {
+            screen = new KurisuScreen();
+        }
+        if (boot == null) {
+            boot = new KurisuBoot();
+        }
     }
 
     // 描画する
@@ -125,6 +141,21 @@ public class LAppMinimumView implements AutoCloseable {
         // 画面サイズを取得する。
         int maxWidth = LAppMinimumDelegate.getInstance().getWindowWidth();
         int maxHeight = LAppMinimumDelegate.getInstance().getWindowHeight();
+
+        if (boot != null) {
+            boot.advance();
+        }
+        boolean hideCall = boot != null && boot.hidesCall();
+        boolean captured = screen != null && screen.begin(maxWidth, maxHeight);
+        if (hideCall) {
+            if (boot != null) {
+                boot.draw();
+            }
+            if (captured) {
+                screen.end();
+            }
+            return;
+        }
 
         if (spriteShader != null) {
             GLES20.glUseProgram(spriteShader.getShaderId());
@@ -175,6 +206,13 @@ public class LAppMinimumView implements AutoCloseable {
                 renderingSprite.setWindowSize(maxWidth, maxHeight);
                 renderingSprite.renderImmediate(model.getRenderingBuffer().getColorBuffer()[0], uvVertex);
             }
+        }
+
+        if (boot != null) {
+            boot.draw();
+        }
+        if (captured) {
+            screen.end();
         }
     }
 
@@ -389,6 +427,8 @@ public class LAppMinimumView implements AutoCloseable {
     private LAppMinimumSprite backgroundSprite;
     private int backgroundTextureId;
     private KurisuField field;
+    private KurisuScreen screen;
+    private KurisuBoot boot;
 
     /**
      * レンダリングターゲットのクリアカラー

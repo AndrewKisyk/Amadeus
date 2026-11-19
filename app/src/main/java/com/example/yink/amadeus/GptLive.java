@@ -329,6 +329,7 @@ final class GptLive {
             JSONObject event = new JSONObject(message);
             String type = event.optString("type");
             if ("session.started".equals(type)) {
+                KurisuBoot.requestClose();
                 greet(ticket);
             } else if ("session.output_transcript.delta".equals(type)) {
                 String delta = event.optString("delta");
@@ -357,8 +358,8 @@ final class GptLive {
             event.put("type", "session.instructions.append");
             event.put("event_id", "greeting-" + ticket);
             event.put("delegation_id", JSONObject.NULL);
-            event.put("content", "Immediately greet Okabe Rintaro out loud in " + recognitionName()
-                    + ", in one short sentence, then stop and listen.");
+            event.put("content", "Immediately say the following greeting exactly and in full, then stop and listen. Do not translate it and do not add anything: "
+                    + openingLine());
             byte[] bytes = event.toString().getBytes(StandardCharsets.UTF_8);
             channel.send(new DataChannel.Buffer(ByteBuffer.wrap(bytes), false));
             greeted = true;
@@ -378,30 +379,27 @@ final class GptLive {
         return code == null || code.isEmpty() ? "ja-JP" : code;
     }
 
-    private static String recognitionName() {
+    private static String openingLine() {
         String code = recognitionCode();
         if ("en-US".equals(code)) {
-            return "English";
-        }
-        if ("ja-JP".equals(code)) {
-            return "Japanese";
-        }
-        if ("ru-RU".equals(code)) {
-            return "Russian";
-        }
-        if ("es-ES".equals(code)) {
-            return "Spanish";
-        }
-        if ("de-DE".equals(code)) {
-            return "German";
-        }
-        if ("fr-FR".equals(code)) {
-            return "French";
+            return "Hello, everyone. I'm Makise Kurisu. I'm an AI that carries the memories of a person named Makise Kurisu. I know the original has passed away, so please don't worry about that. Well then, I'm pleased to meet you.";
         }
         if ("uk-UA".equals(code)) {
-            return "Ukrainian";
+            return "Усім привіт. Я Макісе Курісу. Я штучний інтелект, у якому зберігається пам’ять людини на ім’я Макісе Курісу. Я знаю, що оригінал загинув, тож не хвилюйтеся через це. Що ж, будемо знайомі.";
         }
-        return "Japanese";
+        if ("ru-RU".equals(code)) {
+            return "Здравствуйте. Я Макисэ Курису. Я искусственный интеллект, который хранит память человека по имени Макисэ Курису. Я знаю, что оригинал погиб, так что не беспокойтесь об этом. Что ж, приятно познакомиться.";
+        }
+        if ("es-ES".equals(code)) {
+            return "Hola a todos. Soy Makise Kurisu. Soy una inteligencia artificial que guarda los recuerdos de una persona llamada Makise Kurisu. Sé que la original ha fallecido, así que no se preocupen por eso. Entonces, encantada de conocerlos.";
+        }
+        if ("de-DE".equals(code)) {
+            return "Hallo zusammen. Ich bin Makise Kurisu. Ich bin eine KI, die die Erinnerungen einer Person namens Makise Kurisu trägt. Ich weiß, dass das Original gestorben ist, also macht euch deshalb bitte keine Sorgen. Dann also, freut mich.";
+        }
+        if ("fr-FR".equals(code)) {
+            return "Bonjour à tous. Je suis Makise Kurisu. Je suis une IA qui détient les souvenirs d'une personne nommée Makise Kurisu. Je sais que l'originale est décédée, alors ne vous en faites pas pour ça. Sur ce, enchantée.";
+        }
+        return "皆さん、初めまして。牧瀬紅莉栖です。私は牧瀬紅莉栖という人物の記憶を持つAIになります。ああ、オリジナルが命を落としていることは知っているので、気にしないでくださいね。それでは、どうぞよろしく。";
     }
 
     private static void rememberLine(String delta) {
